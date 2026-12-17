@@ -22,7 +22,7 @@ SUFFIXES = {
 }
 
 
-def log_progress(level: float) -> float:
+def log_progress(level: float, p_offset: float = 0.0) -> float:
     a0, a1, a2, a3, a4, a5 = COEFFS
     raw_p = (
         a0
@@ -31,6 +31,7 @@ def log_progress(level: float) -> float:
         + a3 * (level ** 3)
         + a4 * (level ** 4)
         + a5 * (level ** 5)
+        + p_offset
     )
     return max(0.0, min(1.0, raw_p))
 
@@ -67,12 +68,12 @@ st.caption("Supports units: `k`, `m`, `b`, `t`, `qa`, `qi`, `sx` (1sx = 1000qi)"
 
 col_in1, col_in2, col_in3 = st.columns([2, 2, 1])
 with col_in1:
-    level = st.number_input("Current Level (L)", min_value=1, max_value=350, value=239, step=1)
+    level = st.number_input("Current Level (L)", min_value=1, max_value=350, value=250, step=1)
 with col_in2:
     value_num = st.number_input(
         "Current Value (V)",
         min_value=0.0,
-        value=32.5,
+        value=22.8,
         step=0.1,
         format="%g",
     )
@@ -80,9 +81,20 @@ with col_in3:
     unit_list = list(SUFFIXES.keys())
     unit = st.selectbox("Unit", options=unit_list, index=unit_list.index("qi"))
 
+with st.expander("Optional Calibration Offset (Δp)"):
+    p_offset = st.number_input(
+        "Progress Offset Δp",
+        min_value=-0.05,
+        max_value=0.05,
+        value=0.0,
+        step=0.0001,
+        format="%.5f",
+        help="Optional adjustment added to p(L) before clamping to [0, 1].",
+    )
+
 v = value_num * SUFFIXES[unit]
 value_str = f"{value_num:g}{unit}"
-p = log_progress(level)
+p = log_progress(level, p_offset=p_offset)
 base = v / (R ** p)
 max_val = base * R
 
@@ -132,4 +144,3 @@ if st.session_state.saved_rots:
         for row in sorted_rots
     ]
     st.dataframe(display_rows, use_container_width=True, hide_index=True)
-    
