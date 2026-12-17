@@ -67,9 +67,9 @@ def format_max(max_val: float) -> str:
     return f"{max_val / 1e18:.1f}qi"
 
 
-st.set_page_config(page_title="Pet Base & Max Calculator", page_icon="🐾", layout="centered")
+st.set_page_config(page_title="Rot Base & Max Calculator", page_icon="🐾", layout="centered")
 
-st.title("Pet Base & Max Calculator")
+st.title("Rot Base & Max Calculator")
 st.caption("Supports suffixes: `k`, `m`, `b`, `t`, `qa`, `qi`, `sx` (1sx = 1000qi)")
 
 col_in1, col_in2 = st.columns(2)
